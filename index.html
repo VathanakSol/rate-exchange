@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FX Live — Currency Exchange Rates</title>
+<meta name="description" content="Live currency exchange rates and a fast forex converter for 150+ world currencies." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💱</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#top">
+      <span class="brand-mark">⇄</span>
+      <span class="brand-text">FX<b>Live</b></span>
+    </a>
+    <nav class="nav">
+      <a href="#converter">Converter</a>
+      <a href="#rates">Rates</a>
+      <a href="#watchlist">Watchlist</a>
+    </nav>
+    <div class="status">
+      <span class="dot" id="status-dot"></span>
+      <span id="status-text">Connecting…</span>
+    </div>
+  </div>
+</header>
+
+<section class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Mid-market rates · Updated hourly</p>
+      <h1>World currency rates,<br /><span class="grad">clear in seconds.</span></h1>
+      <p class="lede">Live exchange rates for 150+ currencies with an instant converter, day-change tracking, and your own watchlist.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#converter">Convert now</a>
+        <button class="btn btn-ghost" id="refresh-btn" type="button">↻ Refresh rates</button>
+      </div>
+      <p class="updated">Last updated: <span id="updated-at">—</span></p>
+    </div>
+
+    <!-- Converter card -->
+    <div class="card converter" id="converter">
+      <div class="card-head">
+        <h2>Currency converter</h2>
+        <span class="tag" id="rate-badge">—</span>
+      </div>
+
+      <label class="field">
+        <span class="field-label">Amount</span>
+        <input type="number" id="amount" value="100" min="0" step="any" inputmode="decimal" />
+      </label>
+
+      <div class="pair">
+        <label class="field">
+          <span class="field-label">From</span>
+          <select id="from-cur" aria-label="From currency"></select>
+        </label>
+        <button class="swap" id="swap-btn" type="button" aria-label="Swap currencies">⇅</button>
+        <label class="field">
+          <span class="field-label">To</span>
+          <select id="to-cur" aria-label="To currency"></select>
+        </label>
+      </div>
+
+      <div class="result">
+        <span class="result-label">Result</span>
+        <strong class="result-value" id="result">—</strong>
+        <span class="result-rate" id="result-rate">—</span>
+      </div>
+
+      <p class="hint">Rates are mid-market interbank references. Banks and card networks usually add a markup of roughly 1–4%.</p>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+
+  <!-- Major pairs strip -->
+  <section class="block" id="pairs">
+    <div class="block-head">
+      <h2>Major pairs today</h2>
+      <p>Change vs. the previous daily fixing.</p>
+    </div>
+    <div class="strip" id="pairs-strip"></div>
+  </section>
+
+  <!-- Watchlist -->
+  <section class="block" id="watchlist">
+    <div class="block-head">
+      <h2>Your watchlist</h2>
+      <p>Saved pairs live in this browser. Click the star on any row below to add it.</p>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead><tr><th>Pair</th><th class="num">Rate</th><th class="num">Change 24h</th><th class="num">1 unit buys</th></tr></thead>
+        <tbody id="watch-body"></tbody>
+      </table>
+      <p class="empty" id="watch-empty">No watched pairs yet — star a currency below to pin it here.</p>
+    </div>
+  </section>
+
+  <!-- All rates -->
+  <section class="block" id="rates">
+    <div class="block-head row">
+      <div>
+        <h2>All currencies</h2>
+        <p>Every rate shown against <strong id="base-label">KHR</strong>.</p>
+      </div>
+      <div class="controls">
+        <input type="search" id="search" placeholder="Search currency or code…" aria-label="Search currencies" />
+        <select id="base-select" aria-label="Base currency"></select>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th class="sortable" data-sort="code" scope="col">Currency <span class="arrow">▾</span></th>
+            <th class="num sortable" data-sort="rate">Rate <span class="arrow"></span></th>
+            <th class="num sortable" data-sort="change">Change <span class="arrow"></span></th>
+            <th class="num">Reverse</th>
+            <th class="star-col">★</th>
+          </tr>
+        </thead>
+        <tbody id="rates-body"></tbody>
+      </table>
+      <p class="empty" id="rates-empty" hidden>No currencies match that search.</p>
+    </div>
+  </section>
+
+  <!-- Reference table -->
+  <section class="block">
+    <div class="block-head">
+      <h2>Common amounts</h2>
+      <p>Quick reference conversion from US Dollars (USD) to Cambodian Riel (KHR).</p>
+    </div>
+    <div class="grid-cards" id="quick-ref"></div>
+  </section>
+
+  <section class="block info">
+    <div class="grid-cards">
+      <article class="note">
+        <h3>What is a mid-market rate?</h3>
+        <p>The midpoint between the buy and sell price in the wholesale forex market. It is the fairest benchmark, but it is not what a kiosk or bank pays you — they embed their margin in the spread.</p>
+      </article>
+      <article class="note">
+        <h3>Why rates move</h3>
+        <p>Interest-rate decisions, inflation prints, trade balances, political risk and capital flows all shift demand for a currency. Pairs featuring the USD, EUR and JPY account for most global volume.</p>
+      </article>
+      <article class="note">
+        <h3>Trading hours</h3>
+        <p>Forex runs 24 hours a day, five days a week, following the sun from Sydney to Tokyo to London to New York. Liquidity thins over the weekend, so quoted prices freeze while markets are closed.</p>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <div>
+      <span class="brand-mark">⇄</span>
+      <span class="brand-text">FX<b>Live</b></span>
+      <p class="small">Reference rates only — not investment, tax or travel advice.</p>
+    </div>
+    <p class="small">Rates shown against <strong>KHR</strong> by default · Data from open ExchangeRate and Frankfurter feeds · Built as a static site · <a href="#top">Back to top ↑</a></p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
